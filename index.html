@@ -71,8 +71,9 @@
         <button
           id="themeToggleBtn"
           type="button"
+          onclick="toggleTheme()"
           aria-label="Toggle color theme"
-          class="p-2.5 sm:p-3 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 text-zinc-600 dark:text-zinc-300 hover:border-orange-500/50 hover:text-[#FF6B00] transition-all active:scale-95"
+          class="p-2.5 sm:p-3 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 text-zinc-600 dark:text-zinc-300 hover:border-orange-500/50 hover:text-[#FF6B00] transition-all active:scale-95 cursor-pointer"
           title="Switch Light / Dark Mode"
         >
           <!-- Sun Icon (shown in dark mode) -->
@@ -90,6 +91,7 @@
         <button
           id="openCreateModalBtn"
           type="button"
+          onclick="openModal()"
           class="inline-flex items-center gap-2 px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl font-semibold text-sm text-white bg-gradient-to-r from-[#FF6B00] to-[#FF8C1A] hover:from-[#F25C00] hover:to-[#FF7B00] shadow-lg shadow-orange-500/25 hover:shadow-orange-500/40 transition-all active:scale-95 cursor-pointer"
         >
           <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -111,7 +113,7 @@
           0 Countdowns
         </span>
         <span class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
-          Live precision down to the second
+          Manage your important dates &amp; events
         </span>
       </div>
 
@@ -139,7 +141,7 @@
     </section>
 
     <!-- Empty State (Shown when 0 countdowns exist) -->
-    <div id="emptyState" class="hidden flex-col items-center justify-center text-center py-20 sm:py-28 px-4">
+    <div id="emptyState" class="flex flex-col items-center justify-center text-center py-20 sm:py-28 px-4">
       <div class="w-20 h-20 rounded-3xl border-4 border-dashed border-orange-500/40 flex items-center justify-center mb-5 bg-orange-500/5">
         <svg class="w-9 h-9 text-[#FF6B00]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
@@ -152,6 +154,7 @@
       <button
         id="emptyCreateBtn"
         type="button"
+        onclick="openModal()"
         class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-semibold text-sm text-white bg-gradient-to-r from-[#FF6B00] to-[#FF8C1A] shadow-lg shadow-orange-500/25 hover:shadow-orange-500/40 transition-all active:scale-95 cursor-pointer"
       >
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -173,8 +176,8 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="modalTitle"
-    style="backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 opacity-0 transition-opacity duration-200 overflow-y-auto"
+    style="backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); background: rgba(0, 0, 0, 0.45);"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 opacity-0 transition-opacity duration-200 overflow-y-auto"
   >
     <div
       id="modalCard"
@@ -194,6 +197,7 @@
         <button
           id="closeModalBtn"
           type="button"
+          onclick="closeModal()"
           aria-label="Close modal"
           class="p-2 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
         >
@@ -265,36 +269,46 @@
           />
         </div>
 
-        <!-- Emoji Tag & Card Theme Selector -->
+        <!-- Category Icon & Card Theme Selector -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-0.5">
-          <!-- Emoji Picker -->
+          <!-- Expanded Category Icon Picker -->
           <div>
             <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
               Category Icon
             </label>
-            <div id="emojiPicker" class="flex flex-wrap gap-1.5">
-              <button type="button" data-emoji="⏳" class="emoji-btn w-9 h-9 rounded-xl border border-orange-500 bg-orange-500/15 flex items-center justify-center text-base transition-transform active:scale-90 cursor-pointer">⏳</button>
-              <button type="button" data-emoji="✈️" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">✈️</button>
-              <button type="button" data-emoji="🎓" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">🎓</button>
-              <button type="button" data-emoji="🎂" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">🎂</button>
-              <button type="button" data-emoji="🚀" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">🚀</button>
-              <button type="button" data-emoji="🎆" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">🎆</button>
-              <button type="button" data-emoji="🏆" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">🏆</button>
-              <button type="button" data-emoji="🏖️" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">🏖️</button>
+            <div id="emojiPicker" class="grid grid-cols-6 gap-1 max-h-36 overflow-y-auto pr-1">
+              <button type="button" data-emoji="🎯" title="Target" class="emoji-btn h-9 rounded-xl border border-orange-500 bg-orange-500/15 flex items-center justify-center text-base transition-transform active:scale-90 cursor-pointer">🎯</button>
+              <button type="button" data-emoji="🚀" title="Rocket" class="emoji-btn h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">🚀</button>
+              <button type="button" data-emoji="✈️" title="Plane" class="emoji-btn h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">✈️</button>
+              <button type="button" data-emoji="🚗" title="Car" class="emoji-btn h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">🚗</button>
+              <button type="button" data-emoji="🎓" title="Graduation Cap" class="emoji-btn h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">🎓</button>
+              <button type="button" data-emoji="💼" title="Briefcase" class="emoji-btn h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">💼</button>
+              <button type="button" data-emoji="🎉" title="Party" class="emoji-btn h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">🎉</button>
+              <button type="button" data-emoji="❤️" title="Heart" class="emoji-btn h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">❤️</button>
+              <button type="button" data-emoji="💍" title="Ring" class="emoji-btn h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">💍</button>
+              <button type="button" data-emoji="🎁" title="Gift" class="emoji-btn h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">🎁</button>
+              <button type="button" data-emoji="🎮" title="Game" class="emoji-btn h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">🎮</button>
+              <button type="button" data-emoji="🏆" title="Trophy" class="emoji-btn h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">🏆</button>
+              <button type="button" data-emoji="⭐" title="Star" class="emoji-btn h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">⭐</button>
+              <button type="button" data-emoji="🔥" title="Flame" class="emoji-btn h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">🔥</button>
+              <button type="button" data-emoji="🎵" title="Music" class="emoji-btn h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">🎵</button>
+              <button type="button" data-emoji="📌" title="Pin" class="emoji-btn h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">📌</button>
+              <button type="button" data-emoji="🏁" title="Flag" class="emoji-btn h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">🏁</button>
+              <button type="button" data-emoji="📅" title="Calendar" class="emoji-btn h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">📅</button>
             </div>
-            <input type="hidden" id="emojiInput" value="⏳" />
+            <input type="hidden" id="emojiInput" value="🎯" />
           </div>
 
-          <!-- Card Accent Color Selector -->
+          <!-- Card Theme Selector -->
           <div>
             <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
               Card Theme
             </label>
             <div id="accentPicker" class="flex items-center gap-2.5 pt-1">
               <button type="button" data-accent="tally" title="Tally Orange" class="accent-btn w-8 h-8 rounded-xl bg-gradient-to-br from-[#FF9E2C] to-[#FF6B00] ring-2 ring-offset-2 ring-[#FF6B00] dark:ring-offset-[#16161A] transition-transform active:scale-90 cursor-pointer"></button>
-              <button type="button" data-accent="sunset" title="Sunset Coral" class="accent-btn w-8 h-8 rounded-xl bg-gradient-to-br from-[#FB923C] to-[#EA580C] opacity-75 hover:opacity-100 transition-transform active:scale-90 cursor-pointer"></button>
-              <button type="button" data-accent="solar" title="Amber Gold" class="accent-btn w-8 h-8 rounded-xl bg-gradient-to-br from-[#FBBF24] to-[#F97316] opacity-75 hover:opacity-100 transition-transform active:scale-90 cursor-pointer"></button>
-              <button type="button" data-accent="blaze" title="Crimson Blaze" class="accent-btn w-8 h-8 rounded-xl bg-gradient-to-br from-[#FF6B00] to-[#E11D48] opacity-75 hover:opacity-100 transition-transform active:scale-90 cursor-pointer"></button>
+              <button type="button" data-accent="obsidian" title="Dark Obsidian" class="accent-btn w-8 h-8 rounded-xl bg-gradient-to-br from-zinc-700 to-zinc-950 border border-zinc-600 opacity-75 hover:opacity-100 transition-transform active:scale-90 cursor-pointer"></button>
+              <button type="button" data-accent="sand" title="Warm Sand" class="accent-btn w-8 h-8 rounded-xl bg-gradient-to-br from-amber-200 to-amber-500 opacity-75 hover:opacity-100 transition-transform active:scale-90 cursor-pointer"></button>
+              <button type="button" data-accent="coral" title="Sunset Coral" class="accent-btn w-8 h-8 rounded-xl bg-gradient-to-br from-[#FF6B00] to-[#E11D48] opacity-75 hover:opacity-100 transition-transform active:scale-90 cursor-pointer"></button>
             </div>
             <input type="hidden" id="accentInput" value="tally" />
           </div>
@@ -308,6 +322,7 @@
           <button
             type="button"
             id="cancelModalBtn"
+            onclick="closeModal()"
             class="px-4 py-2.5 rounded-2xl text-sm font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
           >
             Cancel
@@ -324,135 +339,14 @@
     </div>
   </div>
 
-  <!-- Custom Delete Confirmation Modal (No browser confirm() used) -->
+  <!-- Custom Delete Confirmation Modal -->
   <div
     id="deleteModal"
     role="dialog"
     aria-modal="true"
     aria-labelledby="deleteModalTitle"
-    style="backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60"
-  >
-    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#16161A] border border-zinc-200 dark:border-zinc-800 shadow-2xl overflow-hidden transform transition-all">
-      <!-- Modal Header -->
-      <div class="px-6 pt-6 pb-4 flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800/80">
-        <div class="flex items-center gap-2.5">
-          <span class="w-3.5 h-3.5 rounded-sm border-2 border-[#FF6B00] inline-block"></span>
-          <h2 id="modalTitle" class="text-lg font-bold">New Square Countdown</h2>
-        </div>
-        <button
-          id="closeModalBtn"
-          type="button"
-          aria-label="Close modal"
-          class="p-2 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <!-- Modal Form -->
-      <form id="countdownForm" class="p-6 space-y-5">
-        <input type="hidden" id="editIdInput" value="" />
-
-        <!-- Event Title -->
-        <div>
-          <label for="titleInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
-            Event Name
-          </label>
-          <input
-            id="titleInput"
-            type="text"
-            required
-            maxlength="42"
-            placeholder="e.g., Summer Vacation, Graduation, 2030..."
-            class="w-full px-4 py-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#FF6B00] focus:border-transparent text-sm font-medium"
-          />
-        </div>
-
-        <!-- Target Date & Time -->
-        <div>
-          <label for="dateInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
-            Target Date &amp; Time
-          </label>
-          <input
-            id="dateInput"
-            type="datetime-local"
-            required
-            class="w-full px-4 py-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#FF6B00] focus:border-transparent text-sm font-medium"
-          />
-          <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1.5">
-            Set any date—days, months, or decades into the future.
-          </p>
-        </div>
-
-        <!-- Emoji Tag & Orange Accent Style -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- Emoji Picker -->
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
-              Badge Icon
-            </label>
-            <div id="emojiPicker" class="flex flex-wrap gap-1.5">
-              <button type="button" data-emoji="⏳" class="emoji-btn w-9 h-9 rounded-xl border border-orange-500 bg-orange-500/15 flex items-center justify-center text-base transition-transform active:scale-90">⏳</button>
-              <button type="button" data-emoji="✈️" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90">✈️</button>
-              <button type="button" data-emoji="🎓" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90">🎓</button>
-              <button type="button" data-emoji="🎂" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90">🎂</button>
-              <button type="button" data-emoji="🚀" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90">🚀</button>
-              <button type="button" data-emoji="🎆" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90">🎆</button>
-              <button type="button" data-emoji="🏆" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90">🏆</button>
-              <button type="button" data-emoji="🏖️" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90">🏖️</button>
-            </div>
-            <input type="hidden" id="emojiInput" value="⏳" />
-          </div>
-
-          <!-- Orange Shade Selector -->
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
-              Square Accent
-            </label>
-            <div id="accentPicker" class="flex items-center gap-2.5 pt-1">
-              <button type="button" data-accent="tally" title="Classic Tally Orange" class="accent-btn w-8 h-8 rounded-xl bg-gradient-to-br from-[#FF9E2C] to-[#FF6B00] ring-2 ring-offset-2 ring-[#FF6B00] dark:ring-offset-[#16161A] transition-transform active:scale-90"></button>
-              <button type="button" data-accent="blaze" title="Blaze Red-Orange" class="accent-btn w-8 h-8 rounded-xl bg-gradient-to-br from-[#FF6B00] to-[#E11D48] opacity-75 hover:opacity-100 transition-transform active:scale-90"></button>
-              <button type="button" data-accent="solar" title="Solar Amber Gold" class="accent-btn w-8 h-8 rounded-xl bg-gradient-to-br from-[#FBBF24] to-[#F97316] opacity-75 hover:opacity-100 transition-transform active:scale-90"></button>
-              <button type="button" data-accent="sunset" title="Sunset Coral" class="accent-btn w-8 h-8 rounded-xl bg-gradient-to-br from-[#FB923C] to-[#EA580C] opacity-75 hover:opacity-100 transition-transform active:scale-90"></button>
-            </div>
-            <input type="hidden" id="accentInput" value="tally" />
-          </div>
-        </div>
-
-        <!-- Inline Error Feedback -->
-        <p id="formErrorMsg" class="hidden text-xs font-medium text-rose-500 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2"></p>
-
-        <!-- Submit Buttons -->
-        <div class="pt-2 flex items-center justify-end gap-3">
-          <button
-            type="button"
-            id="cancelModalBtn"
-            class="px-4 py-2.5 rounded-2xl text-sm font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            id="saveCountdownBtn"
-            class="px-5 py-2.5 rounded-2xl text-sm font-semibold text-white bg-gradient-to-r from-[#FF6B00] to-[#FF8C1A] hover:from-[#F25C00] hover:to-[#FF7B00] shadow-lg shadow-orange-500/25 transition-all active:scale-95 cursor-pointer"
-          >
-            Save Square
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Custom Delete Confirmation Modal (No browser confirm() used) -->
-  <div
-    id="deleteModal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="deleteModalTitle"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-sm"
+    style="backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); background: rgba(0, 0, 0, 0.45);"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4"
   >
     <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-[#16161A] border border-zinc-200 dark:border-zinc-800 p-6 shadow-2xl">
       <h3 id="deleteModalTitle" class="text-lg font-bold mb-2">Delete Countdown?</h3>
@@ -463,14 +357,15 @@
         <button
           id="cancelDeleteBtn"
           type="button"
-          class="px-4 py-2.5 rounded-2xl text-sm font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          onclick="closeDeleteModal()"
+          class="px-4 py-2.5 rounded-2xl text-sm font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
         >
           Keep It
         </button>
         <button
           id="confirmDeleteBtn"
           type="button"
-          class="px-4 py-2.5 rounded-2xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-500 shadow-lg shadow-rose-600/25 transition-all active:scale-95"
+          class="px-4 py-2.5 rounded-2xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-500 shadow-lg shadow-rose-600/25 transition-all active:scale-95 cursor-pointer"
         >
           Delete
         </button>
@@ -482,7 +377,8 @@
   <script>
     /**
      * Square Countdown Application
-     * Self-contained vanilla JS with LocalStorage persistence and exact calendar-aware breakdown.
+     * Self-contained vanilla JS with LocalStorage persistence, exact calendar-aware breakdown,
+     * and smooth requestAnimationFrame updates down to milliseconds.
      */
     (function () {
       'use strict';
@@ -491,27 +387,32 @@
       const STORAGE_KEY = 'square_countdown_items_v1';
       const THEME_KEY = 'square_countdown_theme_v1';
 
-      // Accent gradient configurations (Tally-inspired warm oranges)
+      // Card Theme configurations
       const ACCENT_THEMES = {
         tally: {
+          cardBg: 'bg-white dark:bg-[#151519]',
           borderGlow: 'hover:border-[#FF6B00]/60',
           badgeBg: 'bg-orange-500/15 text-[#FF6B00] border-orange-500/25',
           numberAccent: 'text-[#FF6B00]'
         },
-        blaze: {
+        obsidian: {
+          cardBg: 'bg-zinc-900 text-zinc-100 dark:bg-[#0B0B0E]',
+          borderGlow: 'hover:border-zinc-500/70',
+          badgeBg: 'bg-zinc-800 text-zinc-200 border-zinc-700',
+          numberAccent: 'text-amber-400',
+          forceDarkText: true
+        },
+        sand: {
+          cardBg: 'bg-amber-50/95 dark:bg-[#1E1A14]',
+          borderGlow: 'hover:border-amber-500/60',
+          badgeBg: 'bg-amber-500/20 text-amber-600 dark:text-amber-400 border-amber-500/30',
+          numberAccent: 'text-amber-600 dark:text-amber-400'
+        },
+        coral: {
+          cardBg: 'bg-white dark:bg-[#181316]',
           borderGlow: 'hover:border-rose-500/60',
           badgeBg: 'bg-rose-500/15 text-rose-500 border-rose-500/25',
           numberAccent: 'text-rose-500'
-        },
-        solar: {
-          borderGlow: 'hover:border-amber-500/60',
-          badgeBg: 'bg-amber-500/15 text-amber-500 border-amber-500/25',
-          numberAccent: 'text-amber-500'
-        },
-        sunset: {
-          borderGlow: 'hover:border-orange-600/60',
-          badgeBg: 'bg-orange-600/15 text-orange-500 border-orange-600/25',
-          numberAccent: 'text-orange-500'
         }
       };
 
@@ -521,12 +422,11 @@
       let pendingDeleteId = null;
       let animationFrameId = null;
 
-      // DOM Elements
+      // DOM References
       const gridEl = document.getElementById('countdownGrid');
       const emptyStateEl = document.getElementById('emptyState');
       const countBadgeEl = document.getElementById('countdownCountBadge');
       const sortSelectEl = document.getElementById('sortSelect');
-      const themeToggleBtn = document.getElementById('themeToggleBtn');
 
       // Create/Edit Modal Elements
       const countdownModal = document.getElementById('countdownModal');
@@ -545,37 +445,68 @@
       // Delete Modal Elements
       const deleteModal = document.getElementById('deleteModal');
       const deleteModalText = document.getElementById('deleteModalText');
-      const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
       const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
 
       /**
        * Initialize Dark / Light Theme from LocalStorage or System Preference
        */
       function initTheme() {
-        const savedTheme = localStorage.getItem(THEME_KEY);
-        if (savedTheme === 'light') {
-          document.documentElement.classList.remove('dark');
-        } else if (savedTheme === 'dark') {
-          document.documentElement.classList.add('dark');
-        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-          document.documentElement.classList.remove('dark');
-        } else {
+        try {
+          const savedTheme = localStorage.getItem(THEME_KEY);
+          if (savedTheme === 'light') {
+            document.documentElement.classList.remove('dark');
+          } else if (savedTheme === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+            document.documentElement.classList.remove('dark');
+          } else {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (err) {
           document.documentElement.classList.add('dark');
         }
       }
 
       /**
-       * Toggle Dark / Light Mode
+       * Toggle Dark / Light Mode (exposed globally for inline onclick)
        */
-      function toggleTheme() {
+      window.toggleTheme = function () {
         const isDark = document.documentElement.classList.toggle('dark');
-        localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+        try {
+          localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+        } catch (err) {
+          // Ignore storage quota/privacy errors
+        }
+      };
+
+      /**
+       * Load countdowns from LocalStorage (starts as [] when none exist)
+       */
+      function loadCountdowns() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            countdowns = [];
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          countdowns = Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          countdowns = [];
+        }
       }
 
       /**
-       * Load countdowns from LocalStorage (starts completely empty when none exist)
+       * Save current countdowns list to LocalStorage
        */
-// ... existing code ... -->
+      function saveCountdowns() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(countdowns));
+        } catch (err) {
+          console.error('Failed to save countdowns to localStorage:', err);
+        }
+      }
+
       /**
        * Generate unique ID string
        */
@@ -604,8 +535,168 @@
       }
 
       /**
+       * Format target ISO timestamp into readable date & time string
+       */
+      function formatTargetLabel(isoString) {
+        const d = new Date(isoString);
+        if (isNaN(d.getTime())) return 'Invalid Date';
+        return d.toLocaleString(undefined, {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit'
+        });
+      }
+
+      /**
        * Exact Calendar-Aware Time Breakdown
-// ... existing code ... -->
+       * Calculates Years, Months, Days, Hours, Minutes, Seconds, and Milliseconds
+       */
+      function getCalendarBreakdown(nowDate, targetDate) {
+        const diffMs = targetDate.getTime() - nowDate.getTime();
+        if (diffMs <= 0) {
+          return {
+            isComplete: true,
+            years: 0,
+            months: 0,
+            days: 0,
+            hours: 0,
+            minutes: 0,
+            seconds: 0,
+            milliseconds: 0
+          };
+        }
+
+        let years = targetDate.getFullYear() - nowDate.getFullYear();
+        let months = targetDate.getMonth() - nowDate.getMonth();
+        let days = targetDate.getDate() - nowDate.getDate();
+        let hours = targetDate.getHours() - nowDate.getHours();
+        let minutes = targetDate.getMinutes() - nowDate.getMinutes();
+        let seconds = targetDate.getSeconds() - nowDate.getSeconds();
+        let milliseconds = targetDate.getMilliseconds() - nowDate.getMilliseconds();
+
+        if (milliseconds < 0) {
+          milliseconds += 1000;
+          seconds -= 1;
+        }
+        if (seconds < 0) {
+          seconds += 60;
+          minutes -= 1;
+        }
+        if (minutes < 0) {
+          minutes += 60;
+          hours -= 1;
+        }
+        if (hours < 0) {
+          hours += 24;
+          days -= 1;
+        }
+        if (days < 0) {
+          // Days in the month immediately preceding targetDate
+          const prevMonthLastDay = new Date(
+            targetDate.getFullYear(),
+            targetDate.getMonth(),
+            0
+          ).getDate();
+          days += prevMonthLastDay;
+          months -= 1;
+        }
+        if (months < 0) {
+          months += 12;
+          years -= 1;
+        }
+
+        return {
+          isComplete: false,
+          years: Math.max(0, years),
+          months: Math.max(0, months),
+          days: Math.max(0, days),
+          hours: Math.max(0, hours),
+          minutes: Math.max(0, minutes),
+          seconds: Math.max(0, seconds),
+          milliseconds: Math.max(0, milliseconds)
+        };
+      }
+
+      /**
+       * Pad integer with leading zeroes
+       */
+      function pad2(num) {
+        return String(num).padStart(2, '0');
+      }
+
+      function pad3(num) {
+        return String(num).padStart(3, '0');
+      }
+
+      /**
+       * Generate the 6-unit square metric grid (Years, Months, Days, Hours, Min, Sec + tiny ms)
+       */
+      function renderTimerBodyHtml(breakdown, theme) {
+        if (breakdown.isComplete) {
+          return `
+            <div class="rounded-2xl bg-orange-500/10 border border-orange-500/30 p-5 text-center">
+              <div class="text-2xl mb-1">🎉</div>
+              <div class="text-base font-extrabold text-[#FF6B00] tracking-tight">Time's Up!</div>
+              <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Countdown reached zero</div>
+            </div>
+          `;
+        }
+
+        const boxBg = theme.forceDarkText
+          ? 'bg-zinc-800/80 border-zinc-700/80'
+          : 'bg-zinc-50 dark:bg-zinc-900/90 border-zinc-200/70 dark:border-zinc-800/80';
+        const valText = theme.forceDarkText
+          ? 'text-zinc-100'
+          : 'text-zinc-900 dark:text-zinc-100';
+        const labelText = theme.forceDarkText
+          ? 'text-zinc-400'
+          : 'text-zinc-500 dark:text-zinc-400';
+
+        return `
+          <div class="grid grid-cols-3 gap-2 sm:gap-2.5">
+            <!-- Years -->
+            <div class="rounded-2xl border ${boxBg} px-2.5 py-2.5 text-center">
+              <div class="font-mono text-lg sm:text-xl font-bold leading-none ${valText}" data-unit="years">${breakdown.years}</div>
+              <div class="text-[10px] font-semibold uppercase tracking-wider ${labelText} mt-1.5">Years</div>
+            </div>
+
+            <!-- Months -->
+            <div class="rounded-2xl border ${boxBg} px-2.5 py-2.5 text-center">
+              <div class="font-mono text-lg sm:text-xl font-bold leading-none ${valText}" data-unit="months">${breakdown.months}</div>
+              <div class="text-[10px] font-semibold uppercase tracking-wider ${labelText} mt-1.5">Months</div>
+            </div>
+
+            <!-- Days -->
+            <div class="rounded-2xl border ${boxBg} px-2.5 py-2.5 text-center">
+              <div class="font-mono text-lg sm:text-xl font-bold leading-none ${theme.numberAccent}" data-unit="days">${breakdown.days}</div>
+              <div class="text-[10px] font-semibold uppercase tracking-wider ${labelText} mt-1.5">Days</div>
+            </div>
+
+            <!-- Hours -->
+            <div class="rounded-2xl border ${boxBg} px-2.5 py-2.5 text-center">
+              <div class="font-mono text-lg sm:text-xl font-bold leading-none ${valText}" data-unit="hours">${pad2(breakdown.hours)}</div>
+              <div class="text-[10px] font-semibold uppercase tracking-wider ${labelText} mt-1.5">Hours</div>
+            </div>
+
+            <!-- Minutes -->
+            <div class="rounded-2xl border ${boxBg} px-2.5 py-2.5 text-center">
+              <div class="font-mono text-lg sm:text-xl font-bold leading-none ${valText}" data-unit="minutes">${pad2(breakdown.minutes)}</div>
+              <div class="text-[10px] font-semibold uppercase tracking-wider ${labelText} mt-1.5">Minutes</div>
+            </div>
+
+            <!-- Seconds + Tiny Milliseconds -->
+            <div class="rounded-2xl border ${boxBg} px-2 py-2.5 text-center">
+              <div class="font-mono text-lg sm:text-xl font-bold leading-none ${theme.numberAccent} inline-flex items-baseline justify-center">
+                <span data-unit="seconds">${pad2(breakdown.seconds)}</span><span class="text-[10px] sm:text-[11px] font-semibold opacity-75 ml-0.5" data-unit="milliseconds">.${pad3(breakdown.milliseconds)}</span>
+              </div>
+              <div class="text-[10px] font-semibold uppercase tracking-wider ${labelText} mt-1.5">Seconds</div>
+            </div>
+          </div>
+        `;
+      }
+
       /**
        * Sort countdowns according to user dropdown
        */
@@ -622,7 +713,7 @@
       }
 
       /**
-       * Render all countdown square cards to the grid
+       * Render all countdown square cards to the grid (NO progress bars)
        */
       function renderGrid() {
         const sorted = getSortedCountdowns();
@@ -648,26 +739,31 @@
           const theme = ACCENT_THEMES[item.accent] || ACCENT_THEMES.tally;
           const targetDate = new Date(item.targetIso);
           const breakdown = getCalendarBreakdown(now, targetDate);
+          const titleColor = theme.forceDarkText ? 'text-zinc-100' : 'text-zinc-900 dark:text-zinc-100';
+          const subColor = theme.forceDarkText ? 'text-zinc-400' : 'text-zinc-500 dark:text-zinc-400';
+          const noteBorder = theme.forceDarkText ? 'border-zinc-800' : 'border-zinc-100 dark:border-zinc-800/80';
+
           const noteHtml = item.note
-            ? `<p class="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-1.5 pt-1.5 border-t border-zinc-100 dark:border-zinc-800/80" title="${escapeHtml(item.note)}">${escapeHtml(item.note)}</p>`
+            ? `<p class="text-xs ${subColor} truncate mt-2 pt-2 border-t ${noteBorder}" title="${escapeHtml(item.note)}">${escapeHtml(item.note)}</p>`
             : '';
 
           return `
             <article
               data-card-id="${item.id}"
-              class="group relative sm:aspect-square rounded-[28px] bg-white dark:bg-[#151519] border-2 border-zinc-200/90 dark:border-zinc-800/90 ${theme.borderGlow} p-5 sm:p-6 flex flex-col justify-between shadow-sm hover:shadow-xl hover:shadow-orange-500/10 transition-all duration-200"
+              data-complete="${breakdown.isComplete ? '1' : '0'}"
+              class="group relative sm:aspect-square rounded-[28px] ${theme.cardBg} border-2 border-zinc-200/90 dark:border-zinc-800/90 ${theme.borderGlow} p-5 sm:p-6 flex flex-col justify-between shadow-sm hover:shadow-xl hover:shadow-orange-500/10 transition-all duration-200"
             >
-              <!-- Card Top Row: Emoji, Title, Action Buttons -->
+              <!-- Card Top Row: Icon, Title, Action Buttons -->
               <div class="flex items-start justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
                   <div class="w-11 h-11 rounded-2xl border ${theme.badgeBg} flex items-center justify-center text-xl shrink-0 select-none">
-                    ${escapeHtml(item.emoji || '⏳')}
+                    ${escapeHtml(item.emoji || '🎯')}
                   </div>
                   <div class="min-w-0">
-                    <h3 class="font-bold text-base sm:text-lg leading-snug truncate text-zinc-900 dark:text-zinc-100" title="${escapeHtml(item.title)}">
+                    <h3 class="font-bold text-base sm:text-lg leading-snug truncate ${titleColor}" title="${escapeHtml(item.title)}">
                       ${escapeHtml(item.title)}
                     </h3>
-                    <p class="text-xs font-medium text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
+                    <p class="text-xs font-medium ${subColor} truncate mt-0.5">
                       ${formatTargetLabel(item.targetIso)}
                     </p>
                   </div>
@@ -714,8 +810,51 @@
       }
 
       /**
-       * Generate the 6-unit square metric grid (Years, Months, Days, Hours, Min, Sec + tiny ms)
-// ... existing code ... -->
+       * High-frequency animation loop updating all visible countdown numbers smoothly
+       */
+      function tickAllCountdowns() {
+        if (countdowns.length > 0) {
+          const now = new Date();
+          for (let i = 0; i < countdowns.length; i++) {
+            const item = countdowns[i];
+            const cardEl = gridEl.querySelector(`[data-card-id="${item.id}"]`);
+            if (!cardEl) continue;
+
+            const targetDate = new Date(item.targetIso);
+            const breakdown = getCalendarBreakdown(now, targetDate);
+
+            if (breakdown.isComplete) {
+              if (cardEl.getAttribute('data-complete') !== '1') {
+                cardEl.setAttribute('data-complete', '1');
+                const bodyEl = cardEl.querySelector(`[data-timer-body="${item.id}"]`);
+                const theme = ACCENT_THEMES[item.accent] || ACCENT_THEMES.tally;
+                if (bodyEl) {
+                  bodyEl.innerHTML = renderTimerBodyHtml(breakdown, theme);
+                }
+              }
+              continue;
+            }
+
+            const yEl = cardEl.querySelector('[data-unit="years"]');
+            const moEl = cardEl.querySelector('[data-unit="months"]');
+            const dEl = cardEl.querySelector('[data-unit="days"]');
+            const hEl = cardEl.querySelector('[data-unit="hours"]');
+            const mEl = cardEl.querySelector('[data-unit="minutes"]');
+            const sEl = cardEl.querySelector('[data-unit="seconds"]');
+            const msEl = cardEl.querySelector('[data-unit="milliseconds"]');
+
+            if (yEl) yEl.textContent = breakdown.years;
+            if (moEl) moEl.textContent = breakdown.months;
+            if (dEl) dEl.textContent = breakdown.days;
+            if (hEl) hEl.textContent = pad2(breakdown.hours);
+            if (mEl) mEl.textContent = pad2(breakdown.minutes);
+            if (sEl) sEl.textContent = pad2(breakdown.seconds);
+            if (msEl) msEl.textContent = '.' + pad3(breakdown.milliseconds);
+          }
+        }
+        animationFrameId = window.requestAnimationFrame(tickAllCountdowns);
+      }
+
       /**
        * Update visual selection state for Emoji picker buttons
        */
@@ -751,20 +890,22 @@
       }
 
       /**
-       * Open the floating New / Edit Countdown modal with smooth animation and background blur
+       * Open the floating New / Edit Countdown modal (exposed globally for inline onclick)
        */
-      function openModal(itemToEdit = null) {
+      window.openModal = function (itemToEdit = null) {
+        if (!countdownModal || !modalCard) return;
+
         formErrorMsg.classList.add('hidden');
         formErrorMsg.textContent = '';
 
-        if (itemToEdit) {
+        if (itemToEdit && typeof itemToEdit === 'object' && itemToEdit.id) {
           modalTitle.textContent = 'Edit Countdown';
           saveCountdownBtn.textContent = 'Save Changes';
           editIdInput.value = itemToEdit.id;
           titleInput.value = itemToEdit.title;
           dateInput.value = toLocalDatetimeValue(new Date(itemToEdit.targetIso));
           noteInput.value = itemToEdit.note || '';
-          selectEmojiOption(itemToEdit.emoji || '⏳');
+          selectEmojiOption(itemToEdit.emoji || '🎯');
           selectAccentOption(itemToEdit.accent || 'tally');
         } else {
           modalTitle.textContent = 'New Countdown';
@@ -772,12 +913,12 @@
           editIdInput.value = '';
           titleInput.value = '';
           noteInput.value = '';
-          // Default target to tomorrow at 9:00 AM
+          // Default target to tomorrow at 12:00 PM
           const defaultTarget = new Date();
           defaultTarget.setDate(defaultTarget.getDate() + 1);
-          defaultTarget.setHours(9, 0, 0, 0);
+          defaultTarget.setHours(12, 0, 0, 0);
           dateInput.value = toLocalDatetimeValue(defaultTarget);
-          selectEmojiOption('⏳');
+          selectEmojiOption('🎯');
           selectAccentOption('tally');
         }
 
@@ -786,18 +927,20 @@
         document.body.style.overflow = 'hidden';
 
         // Trigger smooth entrance transition
-        requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
           countdownModal.classList.remove('opacity-0');
           modalCard.classList.remove('scale-95');
           modalCard.classList.add('scale-100');
           titleInput.focus();
         });
-      }
+      };
 
       /**
-       * Close the floating Create / Edit modal smoothly
+       * Close the floating Create / Edit modal smoothly (exposed globally for inline onclick)
        */
-      function closeModal() {
+      window.closeModal = function () {
+        if (!countdownModal || !modalCard) return;
+
         countdownModal.classList.add('opacity-0');
         modalCard.classList.remove('scale-100');
         modalCard.classList.add('scale-95');
@@ -807,7 +950,7 @@
           countdownModal.classList.add('hidden');
           countdownModal.classList.remove('flex');
         }, 180);
-      }
+      };
 
       /**
        * Open Delete Confirmation Modal
@@ -823,14 +966,14 @@
       }
 
       /**
-       * Close Delete Confirmation Modal
+       * Close Delete Confirmation Modal (exposed globally for inline onclick)
        */
-      function closeDeleteModal() {
+      window.closeDeleteModal = function () {
         pendingDeleteId = null;
         deleteModal.classList.add('hidden');
         deleteModal.classList.remove('flex');
         document.body.style.overflow = '';
-      }
+      };
 
       /**
        * Apply quick-select date presets inside the modal
@@ -839,13 +982,13 @@
         const d = new Date();
         if (preset === 'tomorrow') {
           d.setDate(d.getDate() + 1);
-          d.setHours(9, 0, 0, 0);
+          d.setHours(12, 0, 0, 0);
         } else if (preset === 'week') {
           d.setDate(d.getDate() + 7);
-          d.setHours(9, 0, 0, 0);
+          d.setHours(12, 0, 0, 0);
         } else if (preset === 'month') {
           d.setMonth(d.getMonth() + 1);
-          d.setHours(9, 0, 0, 0);
+          d.setHours(12, 0, 0, 0);
         } else if (preset === 'newyear') {
           d.setFullYear(d.getFullYear() + 1, 0, 1);
           d.setHours(0, 0, 0, 0);
@@ -861,7 +1004,7 @@
         const title = titleInput.value.trim();
         const rawDate = dateInput.value;
         const note = noteInput.value.trim();
-        const emoji = emojiInput.value || '⏳';
+        const emoji = emojiInput.value || '🎯';
         const accent = accentInput.value || 'tally';
         const editId = editIdInput.value;
 
@@ -906,28 +1049,17 @@
 
         saveCountdowns();
         renderGrid();
-        closeModal();
+        window.closeModal();
       }
 
       /**
        * Bind all UI event listeners
        */
       function bindEvents() {
-        // Theme toggle
-        themeToggleBtn.addEventListener('click', toggleTheme);
-
-        // Open "New Countdown" modal buttons (header + empty state)
-        document.getElementById('openCreateModalBtn').addEventListener('click', () => openModal(null));
-        document.getElementById('emptyCreateBtn').addEventListener('click', () => openModal(null));
-
-        // Close modal buttons
-        document.getElementById('closeModalBtn').addEventListener('click', closeModal);
-        document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
-
         // Click outside modal card to close
         countdownModal.addEventListener('click', (e) => {
           if (e.target === countdownModal) {
-            closeModal();
+            window.closeModal();
           }
         });
 
@@ -970,26 +1102,25 @@
 
           if (action === 'edit') {
             const item = countdowns.find((c) => c.id === id);
-            if (item) openModal(item);
+            if (item) window.openModal(item);
           } else if (action === 'delete') {
             openDeleteModal(id);
           }
         });
 
         // Delete confirmation modal actions
-        cancelDeleteBtn.addEventListener('click', closeDeleteModal);
         confirmDeleteBtn.addEventListener('click', () => {
           if (pendingDeleteId) {
             countdowns = countdowns.filter((c) => c.id !== pendingDeleteId);
             saveCountdowns();
             renderGrid();
           }
-          closeDeleteModal();
+          window.closeDeleteModal();
         });
 
         deleteModal.addEventListener('click', (e) => {
           if (e.target === deleteModal) {
-            closeDeleteModal();
+            window.closeDeleteModal();
           }
         });
 
@@ -997,27 +1128,23 @@
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
             if (!countdownModal.classList.contains('hidden')) {
-              closeModal();
+              window.closeModal();
             }
             if (!deleteModal.classList.contains('hidden')) {
-              closeDeleteModal();
+              window.closeDeleteModal();
             }
           }
         });
       }
 
       /**
-       * Bootstrap App
+       * Bootstrap App immediately (script is at the bottom of body, so DOM is ready)
        */
-      function init() {
-        initTheme();
-        loadCountdowns();
-        bindEvents();
-        renderGrid();
-        animationFrameId = window.requestAnimationFrame(tickAllCountdowns);
-      }
-
-      window.addEventListener('DOMContentLoaded', init);
+      initTheme();
+      loadCountdowns();
+      bindEvents();
+      renderGrid();
+      animationFrameId = window.requestAnimationFrame(tickAllCountdowns);
     })();
   </script>
 </body>
