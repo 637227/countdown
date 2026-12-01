@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Square Countdown</title>
+  <!-- Load Google Fonts: Inter & JetBrains Mono for crisp tabular numbers -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            tally: {
+              orange: '#FF6B00',
+              amber: '#FF9E2C',
+              deep: '#E04F00',
+              glow: 'rgba(255, 107, 0, 0.25)',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-zinc-50 text-zinc-900 dark:bg-[#0D0D0F] dark:text-zinc-100 min-h-screen flex flex-col antialiased selection:bg-[#FF6B00] selection:text-white transition-colors duration-200">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 backdrop-blur-xl bg-zinc-50/85 dark:bg-[#0D0D0F]/85 border-b border-zinc-200/80 dark:border-zinc-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+      
+      <!-- Brand Logo & Name -->
+      <div class="flex items-center gap-3.5 select-none">
+        <!-- Custom SVG Logo: Rounded Square with Vibrant Orange Gradient Outline -->
+        <div class="relative flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-orange-500/10 dark:bg-orange-500/15 shadow-sm">
+          <svg class="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="tallySquareGrad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FF9E2C" />
+                <stop offset="50%" stop-color="#FF6B00" />
+                <stop offset="100%" stop-color="#E64800" />
+              </linearGradient>
+            </defs>
+            <!-- Outer Rounded Square Outline -->
+            <rect x="4.5" y="4.5" width="31" height="31" rx="8.5" stroke="url(#tallySquareGrad)" stroke-width="4.2" />
+            <!-- Subtle Inner Corner Tick Accent -->
+            <rect x="13" y="13" width="14" height="14" rx="3.5" stroke="url(#tallySquareGrad)" stroke-width="2" stroke-opacity="0.45" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-none flex items-center gap-1.5">
+            <span>Square</span>
+            <span class="bg-gradient-to-r from-[#FF6B00] to-[#FF9E2C] bg-clip-text text-transparent">Countdown</span>
+          </h1>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 hidden sm:block mt-0.5">Saved locally in your browser</p>
+        </div>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Theme Toggle Button -->
+        <button
+          id="themeToggleBtn"
+          type="button"
+          aria-label="Toggle color theme"
+          class="p-2.5 sm:p-3 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 text-zinc-600 dark:text-zinc-300 hover:border-orange-500/50 hover:text-[#FF6B00] transition-all active:scale-95"
+          title="Switch Light / Dark Mode"
+        >
+          <!-- Sun Icon (shown in dark mode) -->
+          <svg id="iconSun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <!-- Moon Icon (shown in light mode) -->
+          <svg id="iconMoon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <!-- New Countdown CTA Button -->
+        <button
+          id="openCreateModalBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl font-semibold text-sm text-white bg-gradient-to-r from-[#FF6B00] to-[#FF8C1A] hover:from-[#F25C00] hover:to-[#FF7B00] shadow-lg shadow-orange-500/25 hover:shadow-orange-500/40 transition-all active:scale-95 cursor-pointer"
+        >
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>New Countdown</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+    
+    <!-- Filter / Sort & Summary Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6 sm:mb-8">
+      <div class="flex items-center gap-2.5">
+        <span id="countdownCountBadge" class="inline-flex items-center px-3 py-1 rounded-xl text-xs font-bold bg-orange-500/15 text-[#FF6B00] border border-orange-500/20">
+          0 Countdowns
+        </span>
+        <span class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
+          Live precision down to the second
+        </span>
+      </div>
+
+      <!-- Sort Selector -->
+      <div class="flex items-center gap-2">
+        <label for="sortSelect" class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Sort by:</label>
+        <select
+          id="sortSelect"
+          class="text-xs sm:text-sm font-medium rounded-xl px-3 py-2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-[#FF6B00] cursor-pointer"
+        >
+          <option value="soonest">Soonest First</option>
+          <option value="furthest">Furthest First</option>
+          <option value="newest">Recently Added</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Square Cards Grid -->
+    <section
+      id="countdownGrid"
+      aria-label="Countdown Timers"
+      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-7"
+    >
+      <!-- Countdown square cards are injected dynamically here -->
+    </section>
+
+    <!-- Empty State (Shown when 0 countdowns exist) -->
+    <div id="emptyState" class="hidden flex-col items-center justify-center text-center py-20 sm:py-28 px-4">
+      <div class="w-20 h-20 rounded-3xl border-4 border-dashed border-orange-500/40 flex items-center justify-center mb-5 bg-orange-500/5">
+        <svg class="w-9 h-9 text-[#FF6B00]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+        </svg>
+      </div>
+      <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight mb-2">No Countdowns</h2>
+      <p class="text-sm sm:text-base text-zinc-500 dark:text-zinc-400 max-w-md mb-7">
+        Why don’t you try adding one?
+      </p>
+      <button
+        id="emptyCreateBtn"
+        type="button"
+        class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-semibold text-sm text-white bg-gradient-to-r from-[#FF6B00] to-[#FF8C1A] shadow-lg shadow-orange-500/25 hover:shadow-orange-500/40 transition-all active:scale-95 cursor-pointer"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </svg>
+        <span>New Countdown</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-zinc-200/70 dark:border-zinc-800/70 py-5 px-4 text-center text-xs text-zinc-500 dark:text-zinc-500">
+    <p>Square Countdown &bull; Data stored privately in your browser's LocalStorage</p>
+  </footer>
+
+  <!-- Floating Create / Edit Countdown Modal with Frosted Glass Backdrop Blur -->
+  <div
+    id="countdownModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+    style="backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 opacity-0 transition-opacity duration-200 overflow-y-auto"
+  >
+    <div
+      id="modalCard"
+      class="w-full max-w-md my-auto rounded-3xl bg-white dark:bg-[#16161A] border border-zinc-200/90 dark:border-zinc-800 shadow-2xl shadow-black/40 overflow-hidden transform scale-95 transition-all duration-200"
+    >
+      <!-- Modal Header -->
+      <div class="px-6 pt-6 pb-4 flex items-start justify-between gap-3 border-b border-zinc-100 dark:border-zinc-800/80">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-3.5 h-3.5 rounded-sm border-2 border-[#FF6B00] inline-block shrink-0"></span>
+            <h2 id="modalTitle" class="text-lg font-extrabold tracking-tight">New Countdown</h2>
+          </div>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+            Enter a name, target date, and customize your countdown square.
+          </p>
+        </div>
+        <button
+          id="closeModalBtn"
+          type="button"
+          aria-label="Close modal"
+          class="p-2 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Form -->
+      <form id="countdownForm" class="p-6 space-y-4">
+        <input type="hidden" id="editIdInput" value="" />
+
+        <!-- Event Name -->
+        <div>
+          <label for="titleInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
+            Event / Countdown Name <span class="text-[#FF6B00]">*</span>
+          </label>
+          <input
+            id="titleInput"
+            type="text"
+            required
+            maxlength="42"
+            placeholder="e.g., Summer Vacation, Birthday, Graduation..."
+            class="w-full px-4 py-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#FF6B00] focus:border-transparent text-sm font-medium"
+          />
+        </div>
+
+        <!-- Target Date & Time + Quick-Select Chips -->
+        <div>
+          <label for="dateInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
+            Target Date &amp; Time <span class="text-[#FF6B00]">*</span>
+          </label>
+          <input
+            id="dateInput"
+            type="datetime-local"
+            required
+            class="w-full px-4 py-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#FF6B00] focus:border-transparent text-sm font-medium"
+          />
+          <!-- Quick-Select Date Chips -->
+          <div class="flex flex-wrap items-center gap-1.5 mt-2">
+            <span class="text-[11px] font-medium text-zinc-400 mr-0.5">Quick set:</span>
+            <button type="button" data-quick-date="tomorrow" class="quick-date-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-zinc-100 dark:bg-zinc-800/90 text-zinc-700 dark:text-zinc-300 hover:bg-orange-500/15 hover:text-[#FF6B00] border border-transparent hover:border-orange-500/30 transition-colors cursor-pointer">
+              Tomorrow
+            </button>
+            <button type="button" data-quick-date="week" class="quick-date-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-zinc-100 dark:bg-zinc-800/90 text-zinc-700 dark:text-zinc-300 hover:bg-orange-500/15 hover:text-[#FF6B00] border border-transparent hover:border-orange-500/30 transition-colors cursor-pointer">
+              +1 Week
+            </button>
+            <button type="button" data-quick-date="month" class="quick-date-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-zinc-100 dark:bg-zinc-800/90 text-zinc-700 dark:text-zinc-300 hover:bg-orange-500/15 hover:text-[#FF6B00] border border-transparent hover:border-orange-500/30 transition-colors cursor-pointer">
+              +1 Month
+            </button>
+            <button type="button" data-quick-date="newyear" class="quick-date-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-zinc-100 dark:bg-zinc-800/90 text-zinc-700 dark:text-zinc-300 hover:bg-orange-500/15 hover:text-[#FF6B00] border border-transparent hover:border-orange-500/30 transition-colors cursor-pointer">
+              New Year
+            </button>
+          </div>
+        </div>
+
+        <!-- Optional Note / Subtitle -->
+        <div>
+          <label for="noteInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
+            Note / Subtitle <span class="text-[10px] font-normal lowercase text-zinc-400">(optional)</span>
+          </label>
+          <input
+            id="noteInput"
+            type="text"
+            maxlength="60"
+            placeholder="e.g., Flight departs at 8:30 AM, Don't forget tickets!"
+            class="w-full px-4 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#FF6B00] focus:border-transparent text-xs sm:text-sm font-medium"
+          />
+        </div>
+
+        <!-- Emoji Tag & Card Theme Selector -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-0.5">
+          <!-- Emoji Picker -->
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+              Category Icon
+            </label>
+            <div id="emojiPicker" class="flex flex-wrap gap-1.5">
+              <button type="button" data-emoji="⏳" class="emoji-btn w-9 h-9 rounded-xl border border-orange-500 bg-orange-500/15 flex items-center justify-center text-base transition-transform active:scale-90 cursor-pointer">⏳</button>
+              <button type="button" data-emoji="✈️" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">✈️</button>
+              <button type="button" data-emoji="🎓" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">🎓</button>
+              <button type="button" data-emoji="🎂" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">🎂</button>
+              <button type="button" data-emoji="🚀" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">🚀</button>
+              <button type="button" data-emoji="🎆" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">🎆</button>
+              <button type="button" data-emoji="🏆" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">🏆</button>
+              <button type="button" data-emoji="🏖️" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90 cursor-pointer">🏖️</button>
+            </div>
+            <input type="hidden" id="emojiInput" value="⏳" />
+          </div>
+
+          <!-- Card Accent Color Selector -->
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+              Card Theme
+            </label>
+            <div id="accentPicker" class="flex items-center gap-2.5 pt-1">
+              <button type="button" data-accent="tally" title="Tally Orange" class="accent-btn w-8 h-8 rounded-xl bg-gradient-to-br from-[#FF9E2C] to-[#FF6B00] ring-2 ring-offset-2 ring-[#FF6B00] dark:ring-offset-[#16161A] transition-transform active:scale-90 cursor-pointer"></button>
+              <button type="button" data-accent="sunset" title="Sunset Coral" class="accent-btn w-8 h-8 rounded-xl bg-gradient-to-br from-[#FB923C] to-[#EA580C] opacity-75 hover:opacity-100 transition-transform active:scale-90 cursor-pointer"></button>
+              <button type="button" data-accent="solar" title="Amber Gold" class="accent-btn w-8 h-8 rounded-xl bg-gradient-to-br from-[#FBBF24] to-[#F97316] opacity-75 hover:opacity-100 transition-transform active:scale-90 cursor-pointer"></button>
+              <button type="button" data-accent="blaze" title="Crimson Blaze" class="accent-btn w-8 h-8 rounded-xl bg-gradient-to-br from-[#FF6B00] to-[#E11D48] opacity-75 hover:opacity-100 transition-transform active:scale-90 cursor-pointer"></button>
+            </div>
+            <input type="hidden" id="accentInput" value="tally" />
+          </div>
+        </div>
+
+        <!-- Inline Error Feedback -->
+        <p id="formErrorMsg" class="hidden text-xs font-medium text-rose-500 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2"></p>
+
+        <!-- Submit Buttons -->
+        <div class="pt-2 flex items-center justify-end gap-3 border-t border-zinc-100 dark:border-zinc-800/80">
+          <button
+            type="button"
+            id="cancelModalBtn"
+            class="px-4 py-2.5 rounded-2xl text-sm font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            id="saveCountdownBtn"
+            class="px-5 py-2.5 rounded-2xl text-sm font-semibold text-white bg-gradient-to-r from-[#FF6B00] to-[#FF8C1A] hover:from-[#F25C00] hover:to-[#FF7B00] shadow-lg shadow-orange-500/25 transition-all active:scale-95 cursor-pointer"
+          >
+            Create Countdown
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Delete Confirmation Modal (No browser confirm() used) -->
+  <div
+    id="deleteModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="deleteModalTitle"
+    style="backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60"
+  >
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#16161A] border border-zinc-200 dark:border-zinc-800 shadow-2xl overflow-hidden transform transition-all">
+      <!-- Modal Header -->
+      <div class="px-6 pt-6 pb-4 flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800/80">
+        <div class="flex items-center gap-2.5">
+          <span class="w-3.5 h-3.5 rounded-sm border-2 border-[#FF6B00] inline-block"></span>
+          <h2 id="modalTitle" class="text-lg font-bold">New Square Countdown</h2>
+        </div>
+        <button
+          id="closeModalBtn"
+          type="button"
+          aria-label="Close modal"
+          class="p-2 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Form -->
+      <form id="countdownForm" class="p-6 space-y-5">
+        <input type="hidden" id="editIdInput" value="" />
+
+        <!-- Event Title -->
+        <div>
+          <label for="titleInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+            Event Name
+          </label>
+          <input
+            id="titleInput"
+            type="text"
+            required
+            maxlength="42"
+            placeholder="e.g., Summer Vacation, Graduation, 2030..."
+            class="w-full px-4 py-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#FF6B00] focus:border-transparent text-sm font-medium"
+          />
+        </div>
+
+        <!-- Target Date & Time -->
+        <div>
+          <label for="dateInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+            Target Date &amp; Time
+          </label>
+          <input
+            id="dateInput"
+            type="datetime-local"
+            required
+            class="w-full px-4 py-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#FF6B00] focus:border-transparent text-sm font-medium"
+          />
+          <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1.5">
+            Set any date—days, months, or decades into the future.
+          </p>
+        </div>
+
+        <!-- Emoji Tag & Orange Accent Style -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Emoji Picker -->
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+              Badge Icon
+            </label>
+            <div id="emojiPicker" class="flex flex-wrap gap-1.5">
+              <button type="button" data-emoji="⏳" class="emoji-btn w-9 h-9 rounded-xl border border-orange-500 bg-orange-500/15 flex items-center justify-center text-base transition-transform active:scale-90">⏳</button>
+              <button type="button" data-emoji="✈️" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90">✈️</button>
+              <button type="button" data-emoji="🎓" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90">🎓</button>
+              <button type="button" data-emoji="🎂" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90">🎂</button>
+              <button type="button" data-emoji="🚀" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90">🚀</button>
+              <button type="button" data-emoji="🎆" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90">🎆</button>
+              <button type="button" data-emoji="🏆" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90">🏆</button>
+              <button type="button" data-emoji="🏖️" class="emoji-btn w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-base hover:border-orange-500/50 transition-transform active:scale-90">🏖️</button>
+            </div>
+            <input type="hidden" id="emojiInput" value="⏳" />
+          </div>
+
+          <!-- Orange Shade Selector -->
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+              Square Accent
+            </label>
+            <div id="accentPicker" class="flex items-center gap-2.5 pt-1">
+              <button type="button" data-accent="tally" title="Classic Tally Orange" class="accent-btn w-8 h-8 rounded-xl bg-gradient-to-br from-[#FF9E2C] to-[#FF6B00] ring-2 ring-offset-2 ring-[#FF6B00] dark:ring-offset-[#16161A] transition-transform active:scale-90"></button>
+              <button type="button" data-accent="blaze" title="Blaze Red-Orange" class="accent-btn w-8 h-8 rounded-xl bg-gradient-to-br from-[#FF6B00] to-[#E11D48] opacity-75 hover:opacity-100 transition-transform active:scale-90"></button>
+              <button type="button" data-accent="solar" title="Solar Amber Gold" class="accent-btn w-8 h-8 rounded-xl bg-gradient-to-br from-[#FBBF24] to-[#F97316] opacity-75 hover:opacity-100 transition-transform active:scale-90"></button>
+              <button type="button" data-accent="sunset" title="Sunset Coral" class="accent-btn w-8 h-8 rounded-xl bg-gradient-to-br from-[#FB923C] to-[#EA580C] opacity-75 hover:opacity-100 transition-transform active:scale-90"></button>
+            </div>
+            <input type="hidden" id="accentInput" value="tally" />
+          </div>
+        </div>
+
+        <!-- Inline Error Feedback -->
+        <p id="formErrorMsg" class="hidden text-xs font-medium text-rose-500 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2"></p>
+
+        <!-- Submit Buttons -->
+        <div class="pt-2 flex items-center justify-end gap-3">
+          <button
+            type="button"
+            id="cancelModalBtn"
+            class="px-4 py-2.5 rounded-2xl text-sm font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            id="saveCountdownBtn"
+            class="px-5 py-2.5 rounded-2xl text-sm font-semibold text-white bg-gradient-to-r from-[#FF6B00] to-[#FF8C1A] hover:from-[#F25C00] hover:to-[#FF7B00] shadow-lg shadow-orange-500/25 transition-all active:scale-95 cursor-pointer"
+          >
+            Save Square
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Delete Confirmation Modal (No browser confirm() used) -->
+  <div
+    id="deleteModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="deleteModalTitle"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-sm"
+  >
+    <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-[#16161A] border border-zinc-200 dark:border-zinc-800 p-6 shadow-2xl">
+      <h3 id="deleteModalTitle" class="text-lg font-bold mb-2">Delete Countdown?</h3>
+      <p id="deleteModalText" class="text-sm text-zinc-500 dark:text-zinc-400 mb-6">
+        Are you sure you want to remove this countdown square? This cannot be undone.
+      </p>
+      <div class="flex items-center justify-end gap-3">
+        <button
+          id="cancelDeleteBtn"
+          type="button"
+          class="px-4 py-2.5 rounded-2xl text-sm font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Keep It
+        </button>
+        <button
+          id="confirmDeleteBtn"
+          type="button"
+          class="px-4 py-2.5 rounded-2xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-500 shadow-lg shadow-rose-600/25 transition-all active:scale-95"
+        >
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    /**
+     * Square Countdown Application
+     * Self-contained vanilla JS with LocalStorage persistence and exact calendar-aware breakdown.
+     */
+    (function () {
+      'use strict';
+
+      // Storage Keys
+      const STORAGE_KEY = 'square_countdown_items_v1';
+      const THEME_KEY = 'square_countdown_theme_v1';
+
+      // Accent gradient configurations (Tally-inspired warm oranges)
+      const ACCENT_THEMES = {
+        tally: {
+          borderGlow: 'hover:border-[#FF6B00]/60',
+          badgeBg: 'bg-orange-500/15 text-[#FF6B00] border-orange-500/25',
+          numberAccent: 'text-[#FF6B00]'
+        },
+        blaze: {
+          borderGlow: 'hover:border-rose-500/60',
+          badgeBg: 'bg-rose-500/15 text-rose-500 border-rose-500/25',
+          numberAccent: 'text-rose-500'
+        },
+        solar: {
+          borderGlow: 'hover:border-amber-500/60',
+          badgeBg: 'bg-amber-500/15 text-amber-500 border-amber-500/25',
+          numberAccent: 'text-amber-500'
+        },
+        sunset: {
+          borderGlow: 'hover:border-orange-600/60',
+          badgeBg: 'bg-orange-600/15 text-orange-500 border-orange-600/25',
+          numberAccent: 'text-orange-500'
+        }
+      };
+
+      // Application State
+      let countdowns = [];
+      let sortMode = 'soonest';
+      let pendingDeleteId = null;
+      let animationFrameId = null;
+
+      // DOM Elements
+      const gridEl = document.getElementById('countdownGrid');
+      const emptyStateEl = document.getElementById('emptyState');
+      const countBadgeEl = document.getElementById('countdownCountBadge');
+      const sortSelectEl = document.getElementById('sortSelect');
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+
+      // Create/Edit Modal Elements
+      const countdownModal = document.getElementById('countdownModal');
+      const modalCard = document.getElementById('modalCard');
+      const modalTitle = document.getElementById('modalTitle');
+      const saveCountdownBtn = document.getElementById('saveCountdownBtn');
+      const countdownForm = document.getElementById('countdownForm');
+      const editIdInput = document.getElementById('editIdInput');
+      const titleInput = document.getElementById('titleInput');
+      const dateInput = document.getElementById('dateInput');
+      const noteInput = document.getElementById('noteInput');
+      const emojiInput = document.getElementById('emojiInput');
+      const accentInput = document.getElementById('accentInput');
+      const formErrorMsg = document.getElementById('formErrorMsg');
+
+      // Delete Modal Elements
+      const deleteModal = document.getElementById('deleteModal');
+      const deleteModalText = document.getElementById('deleteModalText');
+      const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+      const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+
+      /**
+       * Initialize Dark / Light Theme from LocalStorage or System Preference
+       */
+      function initTheme() {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else if (savedTheme === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      }
+
+      /**
+       * Toggle Dark / Light Mode
+       */
+      function toggleTheme() {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      }
+
+      /**
+       * Load countdowns from LocalStorage (starts completely empty when none exist)
+       */
+// ... existing code ... -->
+      /**
+       * Generate unique ID string
+       */
+      function generateId() {
+        return 'sq_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 7);
+      }
+
+      /**
+       * Convert a Date object to a local datetime-local input string (YYYY-MM-DDTHH:MM)
+       */
+      function toLocalDatetimeValue(dateObj) {
+        const offsetMs = dateObj.getTimezoneOffset() * 60000;
+        return new Date(dateObj.getTime() - offsetMs).toISOString().slice(0, 16);
+      }
+
+      /**
+       * Escape HTML entities to safely render user-provided text
+       */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /**
+       * Exact Calendar-Aware Time Breakdown
+// ... existing code ... -->
+      /**
+       * Sort countdowns according to user dropdown
+       */
+      function getSortedCountdowns() {
+        const list = [...countdowns];
+        if (sortMode === 'soonest') {
+          list.sort((a, b) => new Date(a.targetIso).getTime() - new Date(b.targetIso).getTime());
+        } else if (sortMode === 'furthest') {
+          list.sort((a, b) => new Date(b.targetIso).getTime() - new Date(a.targetIso).getTime());
+        } else if (sortMode === 'newest') {
+          list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        }
+        return list;
+      }
+
+      /**
+       * Render all countdown square cards to the grid
+       */
+      function renderGrid() {
+        const sorted = getSortedCountdowns();
+        const total = sorted.length;
+
+        countBadgeEl.textContent = `${total} ${total === 1 ? 'Countdown' : 'Countdowns'}`;
+
+        if (total === 0) {
+          gridEl.innerHTML = '';
+          gridEl.classList.add('hidden');
+          emptyStateEl.classList.remove('hidden');
+          emptyStateEl.classList.add('flex');
+          return;
+        }
+
+        emptyStateEl.classList.add('hidden');
+        emptyStateEl.classList.remove('flex');
+        gridEl.classList.remove('hidden');
+
+        const now = new Date();
+
+        gridEl.innerHTML = sorted.map((item) => {
+          const theme = ACCENT_THEMES[item.accent] || ACCENT_THEMES.tally;
+          const targetDate = new Date(item.targetIso);
+          const breakdown = getCalendarBreakdown(now, targetDate);
+          const noteHtml = item.note
+            ? `<p class="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-1.5 pt-1.5 border-t border-zinc-100 dark:border-zinc-800/80" title="${escapeHtml(item.note)}">${escapeHtml(item.note)}</p>`
+            : '';
+
+          return `
+            <article
+              data-card-id="${item.id}"
+              class="group relative sm:aspect-square rounded-[28px] bg-white dark:bg-[#151519] border-2 border-zinc-200/90 dark:border-zinc-800/90 ${theme.borderGlow} p-5 sm:p-6 flex flex-col justify-between shadow-sm hover:shadow-xl hover:shadow-orange-500/10 transition-all duration-200"
+            >
+              <!-- Card Top Row: Emoji, Title, Action Buttons -->
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-11 h-11 rounded-2xl border ${theme.badgeBg} flex items-center justify-center text-xl shrink-0 select-none">
+                    ${escapeHtml(item.emoji || '⏳')}
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="font-bold text-base sm:text-lg leading-snug truncate text-zinc-900 dark:text-zinc-100" title="${escapeHtml(item.title)}">
+                      ${escapeHtml(item.title)}
+                    </h3>
+                    <p class="text-xs font-medium text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
+                      ${formatTargetLabel(item.targetIso)}
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Edit & Delete Controls -->
+                <div class="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    data-action="edit"
+                    data-id="${item.id}"
+                    aria-label="Edit ${escapeHtml(item.title)}"
+                    title="Edit countdown"
+                    class="p-2 rounded-xl text-zinc-400 hover:text-[#FF6B00] hover:bg-orange-500/10 transition-colors cursor-pointer"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    data-action="delete"
+                    data-id="${item.id}"
+                    aria-label="Delete ${escapeHtml(item.title)}"
+                    title="Delete countdown"
+                    class="p-2 rounded-xl text-zinc-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Center Unit Grid: Years, Months, Days, Hours, Mins, Secs + Tiny Milliseconds -->
+              <div class="my-auto pt-3" data-timer-body="${item.id}">
+                ${renderTimerBodyHtml(breakdown, theme)}
+              </div>
+
+              ${noteHtml}
+            </article>
+          `;
+        }).join('');
+      }
+
+      /**
+       * Generate the 6-unit square metric grid (Years, Months, Days, Hours, Min, Sec + tiny ms)
+// ... existing code ... -->
+      /**
+       * Update visual selection state for Emoji picker buttons
+       */
+      function selectEmojiOption(emoji) {
+        emojiInput.value = emoji;
+        document.querySelectorAll('.emoji-btn').forEach((btn) => {
+          const isSelected = btn.getAttribute('data-emoji') === emoji;
+          if (isSelected) {
+            btn.classList.add('border-orange-500', 'bg-orange-500/15');
+            btn.classList.remove('border-zinc-200', 'dark:border-zinc-800');
+          } else {
+            btn.classList.remove('border-orange-500', 'bg-orange-500/15');
+            btn.classList.add('border-zinc-200', 'dark:border-zinc-800');
+          }
+        });
+      }
+
+      /**
+       * Update visual selection state for Card Theme accent buttons
+       */
+      function selectAccentOption(accent) {
+        accentInput.value = accent;
+        document.querySelectorAll('.accent-btn').forEach((btn) => {
+          const isSelected = btn.getAttribute('data-accent') === accent;
+          if (isSelected) {
+            btn.classList.add('ring-2', 'ring-offset-2', 'ring-[#FF6B00]', 'dark:ring-offset-[#16161A]');
+            btn.classList.remove('opacity-75');
+          } else {
+            btn.classList.remove('ring-2', 'ring-offset-2', 'ring-[#FF6B00]', 'dark:ring-offset-[#16161A]');
+            btn.classList.add('opacity-75');
+          }
+        });
+      }
+
+      /**
+       * Open the floating New / Edit Countdown modal with smooth animation and background blur
+       */
+      function openModal(itemToEdit = null) {
+        formErrorMsg.classList.add('hidden');
+        formErrorMsg.textContent = '';
+
+        if (itemToEdit) {
+          modalTitle.textContent = 'Edit Countdown';
+          saveCountdownBtn.textContent = 'Save Changes';
+          editIdInput.value = itemToEdit.id;
+          titleInput.value = itemToEdit.title;
+          dateInput.value = toLocalDatetimeValue(new Date(itemToEdit.targetIso));
+          noteInput.value = itemToEdit.note || '';
+          selectEmojiOption(itemToEdit.emoji || '⏳');
+          selectAccentOption(itemToEdit.accent || 'tally');
+        } else {
+          modalTitle.textContent = 'New Countdown';
+          saveCountdownBtn.textContent = 'Create Countdown';
+          editIdInput.value = '';
+          titleInput.value = '';
+          noteInput.value = '';
+          // Default target to tomorrow at 9:00 AM
+          const defaultTarget = new Date();
+          defaultTarget.setDate(defaultTarget.getDate() + 1);
+          defaultTarget.setHours(9, 0, 0, 0);
+          dateInput.value = toLocalDatetimeValue(defaultTarget);
+          selectEmojiOption('⏳');
+          selectAccentOption('tally');
+        }
+
+        countdownModal.classList.remove('hidden');
+        countdownModal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+
+        // Trigger smooth entrance transition
+        requestAnimationFrame(() => {
+          countdownModal.classList.remove('opacity-0');
+          modalCard.classList.remove('scale-95');
+          modalCard.classList.add('scale-100');
+          titleInput.focus();
+        });
+      }
+
+      /**
+       * Close the floating Create / Edit modal smoothly
+       */
+      function closeModal() {
+        countdownModal.classList.add('opacity-0');
+        modalCard.classList.remove('scale-100');
+        modalCard.classList.add('scale-95');
+        document.body.style.overflow = '';
+
+        setTimeout(() => {
+          countdownModal.classList.add('hidden');
+          countdownModal.classList.remove('flex');
+        }, 180);
+      }
+
+      /**
+       * Open Delete Confirmation Modal
+       */
+      function openDeleteModal(id) {
+        const targetItem = countdowns.find((c) => c.id === id);
+        if (!targetItem) return;
+        pendingDeleteId = id;
+        deleteModalText.textContent = `Are you sure you want to delete "${targetItem.title}"? This action cannot be undone.`;
+        deleteModal.classList.remove('hidden');
+        deleteModal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+      }
+
+      /**
+       * Close Delete Confirmation Modal
+       */
+      function closeDeleteModal() {
+        pendingDeleteId = null;
+        deleteModal.classList.add('hidden');
+        deleteModal.classList.remove('flex');
+        document.body.style.overflow = '';
+      }
+
+      /**
+       * Apply quick-select date presets inside the modal
+       */
+      function applyQuickDate(preset) {
+        const d = new Date();
+        if (preset === 'tomorrow') {
+          d.setDate(d.getDate() + 1);
+          d.setHours(9, 0, 0, 0);
+        } else if (preset === 'week') {
+          d.setDate(d.getDate() + 7);
+          d.setHours(9, 0, 0, 0);
+        } else if (preset === 'month') {
+          d.setMonth(d.getMonth() + 1);
+          d.setHours(9, 0, 0, 0);
+        } else if (preset === 'newyear') {
+          d.setFullYear(d.getFullYear() + 1, 0, 1);
+          d.setHours(0, 0, 0, 0);
+        }
+        dateInput.value = toLocalDatetimeValue(d);
+      }
+
+      /**
+       * Handle Form Submit for Creating or Editing a Countdown
+       */
+      function handleFormSubmit(e) {
+        e.preventDefault();
+        const title = titleInput.value.trim();
+        const rawDate = dateInput.value;
+        const note = noteInput.value.trim();
+        const emoji = emojiInput.value || '⏳';
+        const accent = accentInput.value || 'tally';
+        const editId = editIdInput.value;
+
+        if (!title) {
+          formErrorMsg.textContent = 'Please enter a name for your countdown.';
+          formErrorMsg.classList.remove('hidden');
+          titleInput.focus();
+          return;
+        }
+
+        const parsedDate = new Date(rawDate);
+        if (!rawDate || isNaN(parsedDate.getTime())) {
+          formErrorMsg.textContent = 'Please select a valid target date and time.';
+          formErrorMsg.classList.remove('hidden');
+          dateInput.focus();
+          return;
+        }
+
+        if (editId) {
+          const idx = countdowns.findIndex((c) => c.id === editId);
+          if (idx !== -1) {
+            countdowns[idx] = {
+              ...countdowns[idx],
+              title,
+              targetIso: parsedDate.toISOString(),
+              note,
+              emoji,
+              accent
+            };
+          }
+        } else {
+          countdowns.push({
+            id: generateId(),
+            title,
+            targetIso: parsedDate.toISOString(),
+            note,
+            emoji,
+            accent,
+            createdAt: Date.now()
+          });
+        }
+
+        saveCountdowns();
+        renderGrid();
+        closeModal();
+      }
+
+      /**
+       * Bind all UI event listeners
+       */
+      function bindEvents() {
+        // Theme toggle
+        themeToggleBtn.addEventListener('click', toggleTheme);
+
+        // Open "New Countdown" modal buttons (header + empty state)
+        document.getElementById('openCreateModalBtn').addEventListener('click', () => openModal(null));
+        document.getElementById('emptyCreateBtn').addEventListener('click', () => openModal(null));
+
+        // Close modal buttons
+        document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+        document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+
+        // Click outside modal card to close
+        countdownModal.addEventListener('click', (e) => {
+          if (e.target === countdownModal) {
+            closeModal();
+          }
+        });
+
+        // Quick-select date chips
+        document.querySelectorAll('.quick-date-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            applyQuickDate(btn.getAttribute('data-quick-date'));
+          });
+        });
+
+        // Emoji selection buttons
+        document.querySelectorAll('.emoji-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectEmojiOption(btn.getAttribute('data-emoji'));
+          });
+        });
+
+        // Card theme color buttons
+        document.querySelectorAll('.accent-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectAccentOption(btn.getAttribute('data-accent'));
+          });
+        });
+
+        // Form submit
+        countdownForm.addEventListener('submit', handleFormSubmit);
+
+        // Sort select
+        sortSelectEl.addEventListener('change', (e) => {
+          sortMode = e.target.value;
+          renderGrid();
+        });
+
+        // Delegated Edit & Delete actions on countdown cards
+        gridEl.addEventListener('click', (e) => {
+          const actionBtn = e.target.closest('button[data-action]');
+          if (!actionBtn) return;
+          const action = actionBtn.getAttribute('data-action');
+          const id = actionBtn.getAttribute('data-id');
+
+          if (action === 'edit') {
+            const item = countdowns.find((c) => c.id === id);
+            if (item) openModal(item);
+          } else if (action === 'delete') {
+            openDeleteModal(id);
+          }
+        });
+
+        // Delete confirmation modal actions
+        cancelDeleteBtn.addEventListener('click', closeDeleteModal);
+        confirmDeleteBtn.addEventListener('click', () => {
+          if (pendingDeleteId) {
+            countdowns = countdowns.filter((c) => c.id !== pendingDeleteId);
+            saveCountdowns();
+            renderGrid();
+          }
+          closeDeleteModal();
+        });
+
+        deleteModal.addEventListener('click', (e) => {
+          if (e.target === deleteModal) {
+            closeDeleteModal();
+          }
+        });
+
+        // Escape key closes active modals
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            if (!countdownModal.classList.contains('hidden')) {
+              closeModal();
+            }
+            if (!deleteModal.classList.contains('hidden')) {
+              closeDeleteModal();
+            }
+          }
+        });
+      }
+
+      /**
+       * Bootstrap App
+       */
+      function init() {
+        initTheme();
+        loadCountdowns();
+        bindEvents();
+        renderGrid();
+        animationFrameId = window.requestAnimationFrame(tickAllCountdowns);
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
